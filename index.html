@@ -65,6 +65,66 @@ textarea { width: 100%; display: block; resize: vertical; }
   position: fixed; left: 16px; right: 16px; bottom: calc(90px + env(safe-area-inset-bottom));
   max-width: 560px; margin: 0 auto; background: #0f1c28; color: #fff; border-radius: 8px; padding: 12px 16px;
 }
+/* 工程藍圖風格 */
+body {
+  min-height: 100vh; background-color: var(--ink); counter-reset: photo;
+  background-image:
+    linear-gradient(rgba(160,200,235,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(160,200,235,.13) 1px, transparent 1px),
+    linear-gradient(rgba(160,200,235,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(160,200,235,.06) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+header { padding-bottom: 0; }
+header .row { padding-bottom: 16px; }
+h1 { font-weight: 800; letter-spacing: .06em; }
+.hazard { height: 12px; margin: 0 -16px; background: repeating-linear-gradient(-45deg, var(--accent) 0 14px, #14181c 14px 28px); }
+button, .pick { border-radius: 4px; gap: 8px; }
+.pick { min-height: 58px; font-size: 19px; }
+.pick svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+input[type=text], textarea { border-radius: 3px; }
+.empty { padding: 12px 0 0; color: #dbe7f1; text-align: left; }
+.empty svg { display: block; width: 100%; height: auto; }
+.empty ol { list-style: none; margin: 18px 0 0; padding: 0; border: 1px solid #6f8fab; background: var(--ink); }
+.empty li { display: flex; align-items: center; min-height: 50px; counter-increment: step; }
+.empty li + li { border-top: 1px solid #6f8fab; }
+.empty li::before {
+  content: counter(step); align-self: stretch; flex: 0 0 50px; margin-right: 14px; border-right: 1px solid #6f8fab;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: var(--accent);
+}
+.empty p { margin: 14px 0 0; font-size: 15px; color: #b9cbdb; }
+.card { border-radius: 4px; border: 1px solid #0c1c2c; counter-increment: photo; }
+.card::before {
+  content: "照片 " counter(photo, decimal-leading-zero); display: block; padding: 8px 14px;
+  background: #0f2438; border-left: 8px solid var(--accent); color: #fff; font-weight: 700; letter-spacing: .04em;
+}
+.fields { border: 1px solid var(--ink); }
+.field { display: grid; grid-template-columns: 76px 1fr; }
+.field + .field { border-top: 1px solid var(--ink); }
+.field .label { margin: 0; padding: 10px; background: #dde6ee; border-right: 1px solid var(--ink); display: flex; align-items: center; }
+.field > div { padding: 10px; min-width: 0; }
+.date input { flex: 1; min-width: 0; width: 0; max-width: 72px; padding: 10px 4px; }
+.bar { background: #0f2438; border-top: 4px solid var(--accent); }
+.bar .primary { background: #fff; border-color: #fff; color: var(--ink); }
+#toast { border-radius: 4px; border: 1px solid var(--accent); }
+
+dialog { border: 0; padding: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: #0f1c28; color: #fff; }
+dialog[open] { display: flex; flex-direction: column; }
+.top, .tools { display: flex; gap: 8px; padding: 10px 12px; }
+.top { padding-top: calc(10px + env(safe-area-inset-top)); }
+.top button, .tools button { flex: 1; min-height: 44px; padding: 6px; white-space: nowrap; background: #24394d; border-color: #46607a; color: #fff; }
+.top #drawDone { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.tools button[aria-pressed=true] { background: #fff; border-color: #fff; color: var(--ink); }
+.tools .gap { flex: 0 0 8px; }
+#colors { padding-top: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+#colors button { background: var(--c); border: 3px solid #46607a; }
+#colors button[aria-pressed=true] { background: var(--c); outline: 3px solid #fff; outline-offset: 1px; border-color: #0f1c28; }
+@media (max-height: 480px) {
+  #palette { display: flex; }
+  #tip { display: none; }
+  #palette .tools { flex: 1; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+}
+#tip { margin: 0; padding: 0 12px 8px; text-align: center; font-size: 15px; color: #c3d0dc; }
+#stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#pad { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 </style>
 </head>
 <body>
@@ -72,12 +132,35 @@ textarea { width: 100%; display: block; resize: vertical; }
 <header><div class="wrap">
   <h1>照片日期標註</h1>
   <div class="row">
-    <label class="pick main">拍照<input id="camera" type="file" accept="image/*" capture="environment"></label>
-    <label class="pick">選照片<input id="album" type="file" accept="image/*" multiple></label>
+    <label class="pick main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>拍照<input id="camera" type="file" accept="image/*" capture="environment"></label>
+    <label class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l5-6 4 4 3-3 6 6"/><circle cx="16" cy="8.500" r="1.500"/></svg>選照片<input id="album" type="file" accept="image/*" multiple></label>
   </div>
-</div></header>
+</div><div class="hazard"></div></header>
 <main class="wrap">
-  <p class="empty" id="empty">拍照或選照片後，會自動在右下角加上日期。<br>照片只在這支手機內處理，不會上傳。</p>
+  <section class="empty" id="empty">
+    <svg viewBox="0 0 340 226" aria-hidden="true" fill="none" stroke="#a9cbe6" stroke-width="1.500">
+      <!-- 尺寸線 -->
+      <path d="M22 8v14M328 8v14M22 14h306M27 11l-5 3 5 3M323 11l5 3-5 3M2 28h14M2 218h14M9 28v190M6 33l3-5 3 5M6 213l3 5 3-5" stroke="#6f97b8" stroke-width="1"/>
+      <!-- 地面與結構 -->
+      <path d="M36 196h278" stroke-width="2"/>
+      <path d="M44 196l-6 8M64 196l-6 8M84 196l-6 8M104 196l-6 8M124 196l-6 8M144 196l-6 8M164 196l-6 8M184 196l-6 8" stroke="#6f97b8" stroke-width="1"/>
+      <path d="M152 196V92M192 196V92M232 196V92M272 196V116M152 92h80M152 118h120M152 144h120M152 170h120" stroke-width="2.500"/>
+      <path d="M152 92V78M172 92V80M192 92V78M212 92V80M232 92V78M272 116v-14M252 118v-13" stroke-width="1"/>
+      <path d="M152 170l40-26M192 170l-40-26" stroke-width="1"/>
+      <!-- 塔式起重機 -->
+      <path d="M76 196V62M92 196V62M76 196l16-16-16-16 16-16-16-16 16-16-16-16 16-16-16-16 16-10" />
+      <path d="M44 62h196M92 52h142l6 10M84 36L48 62M84 36l130 16M76 62l8-26 8 26M92 62l12-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10"/>
+      <path d="M44 62h18v14H44z" fill="#a9cbe6"/>
+      <path d="M212 62v14" stroke="#ffd23f"/><path d="M200 76h24v6h-24z" fill="#ffd23f" stroke="none"/>
+      <!-- 取景框 -->
+      <path d="M22 50V28h22M306 28h22v22M328 196v22h-22M44 218H22v-22" stroke="#ffd23f" stroke-width="4"/>
+      <!-- 日期標註示意 -->
+      <path d="M222 182h98v28h-98z" fill="#0b1722" stroke="#fff" stroke-width="1"/>
+      <text id="sampleDate" x="271" y="202" text-anchor="middle" fill="#fff" stroke="none" font-size="17" font-weight="700"></text>
+    </svg>
+    <ol><li>拍照或選照片，自動標上日期</li><li>輸入文字，或用照片編輯畫線</li><li>儲存成品，或傳到 LINE</li></ol>
+    <p>照片只在手機內處理，不會上傳。</p>
+  </section>
   <div id="list"></div>
 </main>
 <div class="bar" id="bar" hidden><div class="wrap row">
@@ -86,22 +169,50 @@ textarea { width: 100%; display: block; resize: vertical; }
 </div></div>
 <div id="toast" role="status" hidden></div>
 
+<dialog id="editor" aria-label="照片編輯">
+  <div class="top">
+    <button id="drawCancel">取消</button>
+    <button id="drawUndo">復原</button>
+    <button id="drawClear">全部清除</button>
+    <button id="drawDone">完成</button>
+  </div>
+  <p id="tip">單指畫線，兩指放大或移動照片</p>
+  <div id="stage"><canvas id="pad" role="img" aria-label="單指畫線，兩指放大或移動照片"></canvas></div>
+  <div id="palette">
+  <div class="tools">
+    <button data-tool="free">手繪</button><button data-tool="line">直線</button>
+    <span class="gap"></span>
+    <button data-width="6">細</button><button data-width="12">中</button><button data-width="22">粗</button>
+  </div>
+  <div class="tools" id="colors">
+    <button data-color="#ff2d2d" style="--c:#ff2d2d" aria-label="紅色"></button>
+    <button data-color="#ffd60a" style="--c:#ffd60a" aria-label="黃色"></button>
+    <button data-color="#1e88ff" style="--c:#1e88ff" aria-label="藍色"></button>
+    <button data-color="#ffffff" style="--c:#ffffff" aria-label="白色"></button>
+    <button data-color="#000000" style="--c:#000000" aria-label="黑色"></button>
+  </div>
+  </div>
+</dialog>
+
 <template id="tpl">
   <article class="card">
     <canvas role="img" aria-label="標註後的照片預覽"></canvas>
     <div class="body">
-      <div>
-        <span class="label">日期（民國）</span>
-        <div class="date">
+      <button class="draw">照片編輯</button>
+      <div class="fields">
+      <div class="field">
+        <span class="label">日期</span>
+        <div><div class="date">
           <input type="text" inputmode="numeric" maxlength="3" class="y" aria-label="民國年">/
           <input type="text" inputmode="numeric" maxlength="2" class="m" aria-label="月">/
           <input type="text" inputmode="numeric" maxlength="2" class="d" aria-label="日">
         </div>
         <p class="hint source"></p>
-        <p class="error" hidden>日期不正確，請修改後再儲存或傳送。</p>
+        <p class="error" hidden>日期不正確，請修改後再儲存或傳送。</p></div>
       </div>
-      <label><span class="label">照片文字</span>
-        <textarea rows="2" maxlength="200" placeholder="可不填，可換行"></textarea></label>
+      <label class="field"><span class="label">文字</span><div>
+        <textarea rows="2" maxlength="200" placeholder="可不填，可換行"></textarea></div></label>
+      </div>
       <button class="apply" hidden>將這段文字套用到全部照片</button>
       <div class="row">
         <button class="primary save">儲存成品</button>
@@ -221,6 +332,32 @@ function stamp(ctx, W, H, item) {
   lines.forEach((l, i) => ctx.fillText(l, w - margin - p, h - margin - bh + p * 0.6 + lh * (i + 0.5)));
   ctx.restore();
 }
+// 線條座標同樣以短邊 = 1000 記錄，成品會用原尺寸重新繪製
+function drawStrokes(ctx, W, H, strokes) {
+  const s = Math.min(W, H) / 1000;
+  ctx.save();
+  ctx.scale(s, s);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const { color, width, pts } of strokes) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i], [nx, ny] = pts[i + 1];
+      ctx.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+    }
+    const end = pts[pts.length - 1];
+    ctx.lineTo(end[0] + 0.01, end[1]); // 微小位移讓單點也能畫出圓點
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// 日期文字畫在線條上層，避免被蓋住
+function annotate(ctx, W, H, item, strokes = item.strokes) {
+  drawStrokes(ctx, W, H, strokes);
+  if (item.date) stamp(ctx, W, H, item);
+}
 async function decode(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -248,7 +385,7 @@ function preview(item) {
   c.height = item.base.height;
   const ctx = c.getContext('2d');
   ctx.drawImage(item.base, 0, 0);
-  if (item.date) stamp(ctx, c.width, c.height, item);
+  annotate(ctx, c.width, c.height, item);
 }
 
 // 一次只處理一張原尺寸照片，避免手機記憶體不足
@@ -260,7 +397,7 @@ function output(item) {
       const img = await decode(item.file);
       const c = toCanvas(img, fullScale(img));
       if (!item.date) throw new Error('date');
-      stamp(c.getContext('2d'), c.width, c.height, item);
+      annotate(c.getContext('2d'), c.width, c.height, item);
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.93));
       c.width = c.height = 0;
       if (!blob) throw new Error('encode');
@@ -344,6 +481,167 @@ async function toLine(files) {
   await share(files);
 }
 
+/* ---------- 畫線 ---------- */
+const editor = $('#editor'), padEl = $('#pad');
+const pen = { tool: 'free', width: 12, color: '#ff2d2d' };
+const MAX_ZOOM = 8;
+// { item, src: 底圖, history: 每一步的線條清單, live: 正在畫的線,
+//   view: 照片在畫面上的縮放與位移, fit: 剛好放入畫面的縮放, touches: 觸點, pinch: 兩指起始狀態 }
+let edit = null;
+const strokesNow = () => edit.history[edit.history.length - 1];
+
+function paintPad() {
+  const { item, src, view, live } = edit, { width: W, height: H } = item.base;
+  const ctx = padEl.getContext('2d'), r = padEl.width / padEl.clientWidth;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, padEl.width, padEl.height);
+  ctx.setTransform(view.k * r, 0, 0, view.k * r, view.x * r, view.y * r);
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  ctx.save();
+  ctx.clip(); // 線條超出照片的部分不顯示，與成品一致
+  ctx.drawImage(src, 0, 0, W, H);
+  annotate(ctx, W, H, item, live ? [...strokesNow(), live] : strokesNow());
+  ctx.restore();
+  $('#drawUndo').disabled = edit.history.length < 2;
+  $('#drawClear').disabled = !strokesNow().length;
+}
+// 限制縮放倍率，並避免照片被移出畫面
+function setView(k, x, y) {
+  const { width: W, height: H } = edit.item.base, bw = padEl.clientWidth, bh = padEl.clientHeight;
+  const keep = (pos, size, box) => size <= box ? (box - size) / 2 : Math.min(0, Math.max(box - size, pos));
+  edit.view = { k, x: keep(x, W * k, bw), y: keep(y, H * k, bh) };
+}
+function fitPad() {
+  if (!edit) return;
+  const { width: W, height: H } = edit.item.base, dpr = Math.min(3, window.devicePixelRatio || 1);
+  padEl.width = Math.round(padEl.clientWidth * dpr);
+  padEl.height = Math.round(padEl.clientHeight * dpr);
+  edit.fit = Math.min(padEl.clientWidth / W, padEl.clientHeight / H);
+  edit.pinch = null;
+  setView(edit.fit, 0, 0);
+  paintPad();
+}
+function showPen() {
+  for (const key of ['tool', 'width', 'color'])
+    for (const b of editor.querySelectorAll(`[data-${key}]`))
+      b.setAttribute('aria-pressed', b.dataset[key] === String(pen[key]));
+}
+function openEditor(item) {
+  // 重新編輯時，先前畫的線也能逐筆復原
+  const past = item.strokes.map((_, i) => item.strokes.slice(0, i));
+  const mine = edit = { item, src: item.base, history: [...past, item.strokes], live: null, touches: new Map(), pinch: null };
+  document.body.style.overflow = 'hidden';
+  editor.showModal();
+  showPen();
+  fitPad();
+  // 先用預覽圖開啟，再換成較清楚的底圖供放大檢視
+  decode(item.file).then(img => {
+    if (edit !== mine) return;
+    mine.src = toCanvas(img, Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight)));
+    paintPad();
+  }).catch(() => {});
+}
+function screenPoint(e) {
+  const r = padEl.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function photoPoint(e) {
+  const p = screenPoint(e), { view, item } = edit, s = Math.min(item.base.width, item.base.height) / 1000;
+  return [(p.x - view.x) / view.k / s, (p.y - view.y) / view.k / s];
+}
+function startPinch() {
+  const [a, b] = [...edit.touches.values()];
+  edit.pinch = {
+    dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+    x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, view: edit.view
+  };
+}
+function movePinch() {
+  const [a, b] = [...edit.touches.values()], { dist, x, y, view } = edit.pinch;
+  const k = Math.min(edit.fit * MAX_ZOOM, Math.max(edit.fit, view.k * Math.hypot(a.x - b.x, a.y - b.y) / dist));
+  // 兩指中間的位置固定對應照片上的同一點
+  setView(k, (a.x + b.x) / 2 - (x - view.x) * k / view.k, (a.y + b.y) / 2 - (y - view.y) * k / view.k);
+}
+padEl.addEventListener('pointerdown', e => {
+  if (!edit || e.button !== 0 || edit.touches.size > 1) return;
+  // 已經畫出一段後才碰到的第二指視為誤觸，不中斷筆畫
+  if (edit.live && edit.moved > 20) return;
+  e.preventDefault();
+  try { padEl.setPointerCapture(e.pointerId); } catch (err) { /* 指標已離開 */ }
+  const p = screenPoint(e);
+  edit.touches.set(e.pointerId, p);
+  if (edit.touches.size === 2) {
+    edit.live = null;
+    startPinch();
+  } else {
+    const { view, item } = edit;
+    const inside = p.x >= view.x && p.y >= view.y &&
+      p.x <= view.x + item.base.width * view.k && p.y <= view.y + item.base.height * view.k;
+    if (inside) {
+      edit.start = p;
+      edit.moved = 0;
+      edit.live = { color: pen.color, width: pen.width, pts: [photoPoint(e)] };
+    }
+  }
+  paintPad();
+});
+padEl.addEventListener('pointermove', e => {
+  if (!edit || !edit.touches.has(e.pointerId)) return;
+  const p = screenPoint(e);
+  edit.touches.set(e.pointerId, p);
+  if (edit.pinch) movePinch();
+  else if (edit.live) {
+    edit.moved = Math.max(edit.moved, Math.hypot(p.x - edit.start.x, p.y - edit.start.y));
+    if (pen.tool === 'line') edit.live.pts[1] = photoPoint(e);
+    else {
+      const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      for (const c of all.length ? all : [e]) edit.live.pts.push(photoPoint(c));
+    }
+  } else return;
+  paintPad();
+});
+function endTouch(e) {
+  if (!edit || !edit.touches.delete(e.pointerId)) return;
+  edit.pinch = null; // 放開其中一指後，需全部放開才會再開始畫線
+  const s = edit.live;
+  edit.live = null;
+  // 直線模式只點一下不算一條線；系統中斷的筆畫不保留
+  if (s && e.type === 'pointerup' && (pen.tool === 'free' || s.pts.length > 1)) edit.history.push([...strokesNow(), s]);
+  paintPad();
+}
+padEl.addEventListener('pointerup', endTouch);
+padEl.addEventListener('pointercancel', endTouch);
+editor.addEventListener('gesturestart', e => e.preventDefault()); // iPhone：避免整個網頁跟著放大
+editor.addEventListener('click', e => {
+  const b = e.target.closest('.tools button');
+  if (!b || edit.live) return;
+  for (const key of ['tool', 'width', 'color'])
+    if (b.dataset[key]) pen[key] = key === 'width' ? +b.dataset[key] : b.dataset[key];
+  showPen();
+});
+$('#drawUndo').onclick = () => { if (edit.history.length > 1) edit.history.pop(); paintPad(); };
+$('#drawClear').onclick = () => { edit.history.push([]); paintPad(); }; // 清除後仍可復原
+$('#drawDone').onclick = () => finishEdit(true);
+$('#drawCancel').onclick = () => {
+  if (strokesNow() !== edit.item.strokes && !confirm('要放棄這次畫的線條嗎？')) return;
+  finishEdit(false);
+};
+function finishEdit(keep) {
+  if (!edit) return;
+  const { item } = edit, strokes = strokesNow();
+  edit = null;
+  editor.close();
+  document.body.style.overflow = '';
+  if (!keep || strokes === item.strokes) return;
+  item.strokes = strokes;
+  changed(item);
+}
+// 用手機返回鍵離開時保留線條，避免誤觸而遺失。
+// close 事件會延遲觸發，若編輯器已重新開啟就不處理
+editor.addEventListener('close', () => { if (!editor.open) finishEdit(true); });
+window.addEventListener('resize', fitPad);
+
 /* ---------- 畫面 ---------- */
 function refresh() {
   const many = items.length > 1;
@@ -359,7 +657,7 @@ async function add(file, fromCamera) {
   const el = $('#tpl').content.firstElementChild.cloneNode(true);
   const q = s => el.querySelector(s);
   const item = {
-    file, el, text: '', date: found || today(), rev: 0, blobRev: -1, blob: null, origSaved: !fromCamera,
+    file, el, text: '', strokes: [], date: found || today(), rev: 0, blobRev: -1, blob: null, origSaved: !fromCamera,
     base: toCanvas(img, Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)))
   };
   q('.y').value = item.date.y - 1911;
@@ -378,6 +676,7 @@ async function add(file, fromCamera) {
     changed(item);
   });
   q('textarea').addEventListener('input', e => { item.text = e.target.value; changed(item); });
+  q('.draw').onclick = () => openEditor(item);
   q('.apply').onclick = () => {
     const others = items.filter(i => i !== item);
     if (others.some(i => i.text.trim() && i.text !== item.text) && !confirm('其他照片已有文字，要全部取代嗎？')) return;
@@ -419,6 +718,9 @@ $('#album').onchange = e => pick(e, false);
 $('#saveAll').onclick = e => run(e.currentTarget, [...items], save);
 $('#lineAll').onclick = e => run(e.currentTarget, [...items], toLine);
 window.addEventListener('beforeunload', e => { if (items.some(i => !i.origSaved)) e.preventDefault(); });
+
+const now = today();
+$('#sampleDate').textContent = `${now.y - 1911}/${pad(now.m)}/${pad(now.d)}`;
 
 if (/ Line\//.test(navigator.userAgent)) {
   const u = new URL(location.href);
