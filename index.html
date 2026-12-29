@@ -161,7 +161,7 @@ dialog[open] { display: flex; flex-direction: column; }
       <text id="sampleDate" x="271" y="202" text-anchor="middle" fill="#fff" stroke="none" font-size="17" font-weight="700"></text>
     </svg>
     <ol><li>拍照或選照片，自動標上日期</li><li>輸入文字，或用照片編輯圈選</li><li>儲存成品，或傳到 LINE</li></ol>
-    <p>照片只在手機內處理，不會上傳。</p>
+    <p>照片只在手機內處理，不會上傳。<span id="offline" hidden><br>已可離線使用，沒有網路也能開啟。</span></p>
   </section>
   <div id="list"></div>
 </main>
@@ -488,6 +488,10 @@ async function run(btn, list, action) {
   finally { btn.disabled = false; btn.textContent = label; }
 }
 async function toLine(files) {
+  if (!navigator.onLine) {
+    toast('目前沒有網路，請先儲存成品，連線後再從 LINE 選取。');
+    return;
+  }
   if (!canShare(files)) {
     toast('這個瀏覽器無法分享照片，請先儲存成品，再從 LINE 選取。');
     return;
@@ -843,6 +847,11 @@ $('#album').onchange = e => pick(e, false);
 $('#saveAll').onclick = e => run(e.currentTarget, [...items], save);
 $('#lineAll').onclick = e => run(e.currentTarget, [...items], toLine);
 window.addEventListener('beforeunload', e => { if (items.some(i => !i.origSaved)) e.preventDefault(); });
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.ready.then(() => { $('#offline').hidden = false; });
+}
 
 const now = today();
 $('#sampleDate').textContent = `${now.y - 1911}/${pad(now.m)}/${pad(now.d)}`;
