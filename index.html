@@ -113,10 +113,12 @@ dialog[open] { display: flex; flex-direction: column; }
 .top button, .tools button { flex: 1; min-height: 44px; padding: 6px; white-space: nowrap; background: #24394d; border-color: #46607a; color: #fff; }
 .top #drawDone { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .tools button[aria-pressed=true] { background: #fff; border-color: #fff; color: var(--ink); }
-.tools .gap { flex: 0 0 8px; }
-#colors { padding-top: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-#colors button { background: var(--c); border: 3px solid #46607a; }
-#colors button[aria-pressed=true] { background: var(--c); outline: 3px solid #fff; outline-offset: 1px; border-color: #0f1c28; }
+.top svg, .tools svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tools .gap { flex: 0 0 2px; }
+#colors { gap: 6px; padding-top: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+#colors button { min-width: 0; padding: 4px; }
+#colors [data-color] { background: var(--c); border: 3px solid #46607a; }
+#colors [data-color][aria-pressed=true] { background: var(--c); outline: 3px solid #fff; outline-offset: 1px; border-color: #0f1c28; }
 @media (max-height: 480px) {
   #palette { display: flex; }
   #tip { display: none; }
@@ -158,7 +160,7 @@ dialog[open] { display: flex; flex-direction: column; }
       <path d="M222 182h98v28h-98z" fill="#0b1722" stroke="#fff" stroke-width="1"/>
       <text id="sampleDate" x="271" y="202" text-anchor="middle" fill="#fff" stroke="none" font-size="17" font-weight="700"></text>
     </svg>
-    <ol><li>拍照或選照片，自動標上日期</li><li>輸入文字，或用照片編輯畫線</li><li>儲存成品，或傳到 LINE</li></ol>
+    <ol><li>拍照或選照片，自動標上日期</li><li>輸入文字，或用照片編輯圈選</li><li>儲存成品，或傳到 LINE</li></ol>
     <p>照片只在手機內處理，不會上傳。</p>
   </section>
   <div id="list"></div>
@@ -171,20 +173,25 @@ dialog[open] { display: flex; flex-direction: column; }
 
 <dialog id="editor" aria-label="照片編輯">
   <div class="top">
-    <button id="drawCancel">取消</button>
-    <button id="drawUndo">復原</button>
-    <button id="drawClear">全部清除</button>
-    <button id="drawDone">完成</button>
+    <button id="drawCancel" aria-label="取消" title="取消"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button id="drawUndo" aria-label="復原" title="復原"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L4 9l5 5M4 9h10a6 6 0 0 1 0 12h-4"/></svg></button>
+    <button id="drawClear" aria-label="全部清除" title="全部清除"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></button>
+    <button id="drawDone" aria-label="完成" title="完成"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" stroke-width="3"/></svg></button>
   </div>
   <p id="tip">單指畫線，兩指放大或移動照片</p>
   <div id="stage"><canvas id="pad" role="img" aria-label="單指畫線，兩指放大或移動照片"></canvas></div>
   <div id="palette">
   <div class="tools">
-    <button data-tool="free">手繪</button><button data-tool="line">直線</button>
-    <span class="gap"></span>
-    <button data-width="6">細</button><button data-width="12">中</button><button data-width="22">粗</button>
+    <button data-tool="free" aria-label="手繪" title="手繪"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></button>
+    <button data-tool="line" aria-label="直線" title="直線"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4"/></svg></button>
+    <button data-tool="ellipse" aria-label="橢圓形" title="橢圓形"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/></svg></button>
+    <button data-tool="rect" aria-label="長方形" title="長方形"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2z"/></svg></button>
   </div>
   <div class="tools" id="colors">
+    <button data-width="6" aria-label="細線" title="細線"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-width="1.500"/></svg></button>
+    <button data-width="12" aria-label="中線" title="中線"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-width="4"/></svg></button>
+    <button data-width="22" aria-label="粗線" title="粗線"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-width="8"/></svg></button>
+    <span class="gap"></span>
     <button data-color="#ff2d2d" style="--c:#ff2d2d" aria-label="紅色"></button>
     <button data-color="#ffd60a" style="--c:#ffd60a" aria-label="黃色"></button>
     <button data-color="#1e88ff" style="--c:#1e88ff" aria-label="藍色"></button>
@@ -338,10 +345,17 @@ function drawStrokes(ctx, W, H, strokes) {
   ctx.save();
   ctx.scale(s, s);
   ctx.lineCap = ctx.lineJoin = 'round';
-  for (const { color, width, pts } of strokes) {
+  for (const { type, color, width, pts } of strokes) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.beginPath();
+    if (pts[1] && (type === 'rect' || type === 'ellipse')) {
+      const [[ax, ay], [bx, by]] = pts;
+      if (type === 'rect') ctx.rect(ax, ay, bx - ax, by - ay);
+      else ctx.ellipse((ax + bx) / 2, (ay + by) / 2, Math.abs(bx - ax) / 2, Math.abs(by - ay) / 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      continue;
+    }
     ctx.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length - 1; i++) {
       const [x, y] = pts[i], [nx, ny] = pts[i + 1];
@@ -486,12 +500,19 @@ const editor = $('#editor'), padEl = $('#pad');
 const pen = { tool: 'free', width: 12, color: '#ff2d2d' };
 const MAX_ZOOM = 8;
 // { item, src: 底圖, history: 每一步的線條清單, live: 正在畫的線,
+//   sel: 選取中的圖形編號 (-1 為無), at: live 取代的圖形編號 (-1 為新增), grab: 抓住的控制點或 'move',
 //   view: 照片在畫面上的縮放與位移, fit: 剛好放入畫面的縮放, touches: 觸點, pinch: 兩指起始狀態 }
 let edit = null;
 const strokesNow = () => edit.history[edit.history.length - 1];
+// 加上正在進行中的變更
+function strokesShown() {
+  const list = [...strokesNow()];
+  if (edit.live) list.splice(edit.at < 0 ? list.length : edit.at, edit.at < 0 ? 0 : 1, edit.live);
+  return list;
+}
 
 function paintPad() {
-  const { item, src, view, live } = edit, { width: W, height: H } = item.base;
+  const { item, src, view } = edit, { width: W, height: H } = item.base;
   const ctx = padEl.getContext('2d'), r = padEl.width / padEl.clientWidth;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, padEl.width, padEl.height);
@@ -501,10 +522,69 @@ function paintPad() {
   ctx.save();
   ctx.clip(); // 線條超出照片的部分不顯示，與成品一致
   ctx.drawImage(src, 0, 0, W, H);
-  annotate(ctx, W, H, item, live ? [...strokesNow(), live] : strokesNow());
+  annotate(ctx, W, H, item, strokesShown());
   ctx.restore();
+  paintHandles(ctx, r);
   $('#drawUndo').disabled = edit.history.length < 2;
   $('#drawClear').disabled = !strokesNow().length;
+}
+/* 圖形的控制點：直線為兩端，橢圓形與長方形為四個角 */
+const cornersOf = s => s.type === 'line' ? s.pts
+  : [0, 1, 2, 3].map(i => [s.pts[i & 1][0], s.pts[i >> 1][1]]);
+function toScreen([x, y]) {
+  const { view, item } = edit, s = Math.min(item.base.width, item.base.height) / 1000;
+  return { x: x * s * view.k + view.x, y: y * s * view.k + view.y };
+}
+function paintHandles(ctx, r) {
+  const s = edit.at >= 0 && edit.live ? edit.live : strokesNow()[edit.sel];
+  if (!s || (edit.live && edit.at < 0)) return;
+  const c = cornersOf(s).map(toScreen);
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  if (c.length === 4) {
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fff';
+    ctx.strokeRect(c[0].x, c[0].y, c[3].x - c[0].x, c[3].y - c[0].y);
+    ctx.setLineDash([]);
+  }
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#17324d';
+  ctx.fillStyle = '#ffd23f';
+  for (const p of c) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+// 點到線段的距離
+function segDist(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy;
+  const t = len ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+function onShape(s, p) {
+  const c = cornersOf(s).map(toScreen);
+  if (c.length === 2) return segDist(p, c[0], c[1]) < 20;
+  return p.x > Math.min(c[0].x, c[3].x) - 12 && p.x < Math.max(c[0].x, c[3].x) + 12 &&
+    p.y > Math.min(c[0].y, c[3].y) - 12 && p.y < Math.max(c[0].y, c[3].y) + 12;
+}
+// 選取中的圖形被碰到哪裡：控制點編號、'move' 或 null
+function grabAt(p) {
+  const s = strokesNow()[edit.sel];
+  if (!s) return null;
+  const d = cornersOf(s).map(toScreen).map(c => Math.hypot(c.x - p.x, c.y - p.y));
+  const near = d.indexOf(Math.min(...d));
+  return d[near] < 26 ? near : onShape(s, p) ? 'move' : null;
+}
+function select(i) {
+  edit.sel = i;
+  const s = strokesNow()[i];
+  if (s) { pen.color = s.color; pen.width = s.width; }
+  showPen();
+}
+function replaceStroke(i, s) {
+  edit.history.push(strokesNow().map((o, n) => n === i ? s : o));
 }
 // 限制縮放倍率，並避免照片被移出畫面
 function setView(k, x, y) {
@@ -526,13 +606,16 @@ function showPen() {
   for (const key of ['tool', 'width', 'color'])
     for (const b of editor.querySelectorAll(`[data-${key}]`))
       b.setAttribute('aria-pressed', b.dataset[key] === String(pen[key]));
+  $('#tip').textContent = pen.tool === 'free' ? '單指畫線，兩指放大或移動照片'
+    : edit.sel >= 0 ? '拖曳圓點調整大小，拖曳圖形可移動' : '拖曳畫出圖形，點一下圖形可再調整';
 }
 function openEditor(item) {
   // 重新編輯時，先前畫的線也能逐筆復原
   const past = item.strokes.map((_, i) => item.strokes.slice(0, i));
-  const mine = edit = { item, src: item.base, history: [...past, item.strokes], live: null, touches: new Map(), pinch: null };
+  const mine = edit = { item, src: item.base, history: [...past, item.strokes], live: null, sel: -1, at: -1, touches: new Map(), pinch: null };
   document.body.style.overflow = 'hidden';
   editor.showModal();
+  if (document.activeElement) document.activeElement.blur(); // 避免「取消」一開啟就出現外框
   showPen();
   fitPad();
   // 先用預覽圖開啟，再換成較清楚的底圖供放大檢視
@@ -578,10 +661,17 @@ padEl.addEventListener('pointerdown', e => {
     const { view, item } = edit;
     const inside = p.x >= view.x && p.y >= view.y &&
       p.x <= view.x + item.base.width * view.k && p.y <= view.y + item.base.height * view.k;
-    if (inside) {
-      edit.start = p;
-      edit.moved = 0;
-      edit.live = { color: pen.color, width: pen.width, pts: [photoPoint(e)] };
+    const grab = grabAt(p);
+    edit.start = p;
+    edit.moved = 0;
+    if (grab !== null) {
+      edit.at = edit.sel;
+      edit.grab = grab;
+      edit.from = photoPoint(e);
+      edit.live = strokesNow()[edit.sel];
+    } else if (inside) {
+      edit.at = -1;
+      edit.live = { type: pen.tool, color: pen.color, width: pen.width, pts: [photoPoint(e)] };
     }
   }
   paintPad();
@@ -593,7 +683,8 @@ padEl.addEventListener('pointermove', e => {
   if (edit.pinch) movePinch();
   else if (edit.live) {
     edit.moved = Math.max(edit.moved, Math.hypot(p.x - edit.start.x, p.y - edit.start.y));
-    if (pen.tool === 'line') edit.live.pts[1] = photoPoint(e);
+    if (edit.at >= 0) dragShape(photoPoint(e));
+    else if (pen.tool !== 'free') edit.live.pts[1] = photoPoint(e);
     else {
       const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
       for (const c of all.length ? all : [e]) edit.live.pts.push(photoPoint(c));
@@ -601,13 +692,36 @@ padEl.addEventListener('pointermove', e => {
   } else return;
   paintPad();
 });
+function dragShape([x, y]) {
+  const s = strokesNow()[edit.at], dx = x - edit.from[0], dy = y - edit.from[1], g = edit.grab;
+  const pts = s.pts.map(p => [...p]);
+  if (g === 'move') for (const p of pts) { p[0] += dx; p[1] += dy; }
+  else if (s.type === 'line') { pts[g][0] += dx; pts[g][1] += dy; }
+  else { pts[g & 1][0] += dx; pts[g >> 1][1] += dy; }
+  edit.live = { ...s, pts };
+}
 function endTouch(e) {
   if (!edit || !edit.touches.delete(e.pointerId)) return;
   edit.pinch = null; // 放開其中一指後，需全部放開才會再開始畫線
   const s = edit.live;
   edit.live = null;
-  // 直線模式只點一下不算一條線；系統中斷的筆畫不保留
-  if (s && e.type === 'pointerup' && (pen.tool === 'free' || s.pts.length > 1)) edit.history.push([...strokesNow(), s]);
+  // 系統中斷的筆畫不保留
+  if (s && e.type === 'pointerup') {
+    if (edit.at >= 0) {
+      if (edit.moved > 3) replaceStroke(edit.at, s);
+    } else if (pen.tool === 'free') edit.history.push([...strokesNow(), s]);
+    else if (edit.moved > 8) {
+      edit.history.push([...strokesNow(), s]);
+      select(strokesNow().length - 1); // 畫完立即可調整
+    } else {
+      // 只點一下：選取點到的圖形，點空白處則取消選取
+      const list = strokesNow();
+      let i = list.length - 1;
+      while (i >= 0 && (list[i].type === 'free' || !onShape(list[i], edit.start))) i--;
+      select(i);
+    }
+  }
+  edit.at = -1;
   paintPad();
 }
 padEl.addEventListener('pointerup', endTouch);
@@ -618,13 +732,24 @@ editor.addEventListener('click', e => {
   if (!b || edit.live) return;
   for (const key of ['tool', 'width', 'color'])
     if (b.dataset[key]) pen[key] = key === 'width' ? +b.dataset[key] : b.dataset[key];
+  const s = strokesNow()[edit.sel];
+  if (b.dataset.tool) edit.sel = -1;
+  else if (s && (s.color !== pen.color || s.width !== pen.width))
+    replaceStroke(edit.sel, { ...s, color: pen.color, width: pen.width }); // 選取中的圖形直接換色或粗細
   showPen();
+  paintPad();
 });
-$('#drawUndo').onclick = () => { if (edit.history.length > 1) edit.history.pop(); paintPad(); };
-$('#drawClear').onclick = () => { edit.history.push([]); paintPad(); }; // 清除後仍可復原
+function step(change) {
+  if (edit.live) return;
+  change();
+  select(-1);
+  paintPad();
+}
+$('#drawUndo').onclick = () => step(() => { if (edit.history.length > 1) edit.history.pop(); });
+$('#drawClear').onclick = () => step(() => edit.history.push([])); // 清除後仍可復原
 $('#drawDone').onclick = () => finishEdit(true);
 $('#drawCancel').onclick = () => {
-  if (strokesNow() !== edit.item.strokes && !confirm('要放棄這次畫的線條嗎？')) return;
+  if (strokesNow() !== edit.item.strokes && !confirm('要放棄這次的編輯嗎？')) return;
   finishEdit(false);
 };
 function finishEdit(keep) {
